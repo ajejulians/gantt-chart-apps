@@ -1,9 +1,9 @@
-import { useState } from 'react'
 import UploadCSV from './components/UploadCSV'
+import { useTaskStore } from './store/taskStore'
 import './index.css'
 
 function App() {
-  const [tasks, setTasks] = useState<any[]>([])
+  const { tasks, setTasks } = useTaskStore()
 
   return (
     <div className="min-h-screen bg-slate-50 p-8">

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { Task } from '../types/task';
 
 interface Props {
-  onUploadSuccess: (tasks: any[]) => void;
+  onUploadSuccess: (tasks: Task[]) => void;
 }
 
 export default function UploadCSV({ onUploadSuccess }: Props) {
