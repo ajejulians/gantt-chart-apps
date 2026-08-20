@@ -17,12 +17,21 @@ router.post('/', upload.single('file'), (req, res) => {
         .on('data', (data) => results.push(data))
         .on('end', () => {
             // Delete file after parsing to stay stateless
-            fs.unlinkSync(req.file.path);
+            fs.unlink(req.file.path, () => {});
             res.json({ tasks: results });
         })
         .on('error', (error) => {
+            fs.unlink(req.file.path, () => {});
             res.status(500).json({ error: 'Failed to parse CSV' });
         });
+});
+
+// Multer error handling middleware
+router.use((err, req, res, next) => {
+    if (err) {
+        return res.status(400).json({ error: 'File upload error' });
+    }
+    next();
 });
 
 module.exports = router;
