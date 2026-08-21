@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { Task } from '../types/task';
 import { useTaskStore } from '../store/taskStore';
+import PasswordModal from './PasswordModal';
 
 interface TaskEditModalProps {
   task: Task;
@@ -11,8 +12,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({ task, onClose }) =
   const updateTask = useTaskStore((state) => state.updateTask);
   const removeTask = useTaskStore((state) => state.removeTask);
   const isAuthenticated = useTaskStore((state) => state.isAuthenticated);
-  // Task 13 will implement PasswordModal here
-  // const setAuthenticated = useTaskStore((state) => state.setAuthenticated);
+  const setAuthenticated = useTaskStore((state) => state.setAuthenticated);
 
   const [name, setName] = useState(task.name);
   const [startDate, setStartDate] = useState(task.startDate);
@@ -20,9 +20,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({ task, onClose }) =
   const [error, setError] = useState<string | null>(null);
   
   if (!isAuthenticated) {
-    console.log('Password gate will be here');
-    // Task 13 will implement PasswordModal here
-    // return <PasswordModal onSuccess={() => setAuthenticated(true)} onCancel={onClose} />;
+    return <PasswordModal onSuccess={() => setAuthenticated(true)} onCancel={onClose} />;
   }
 
   const handleSave = (e: React.FormEvent) => {

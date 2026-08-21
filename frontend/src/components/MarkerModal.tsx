@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTaskStore } from '../store/taskStore';
 import type { Marker } from '../types/task';
+import PasswordModal from './PasswordModal';
 
 interface MarkerModalProps {
   taskId: string;
@@ -11,6 +12,12 @@ export const MarkerModal: React.FC<MarkerModalProps> = ({ taskId, onClose }) => 
   const [type, setType] = useState<Marker['type']>('note');
   const [label, setLabel] = useState('');
   const addMarker = useTaskStore(state => state.addMarker);
+  const isAuthenticated = useTaskStore(state => state.isAuthenticated);
+  const setAuthenticated = useTaskStore(state => state.setAuthenticated);
+
+  if (!isAuthenticated) {
+    return <PasswordModal onSuccess={() => setAuthenticated(true)} onCancel={onClose} />;
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
