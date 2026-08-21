@@ -12,7 +12,7 @@ interface TaskRowProps {
 export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) => {
   const updateTask = useTaskStore((state) => state.updateTask);
   const selectedTaskIds = useTaskStore((state) => state.selectedTaskIds);
-  const tasks = useTaskStore((state) => state.tasks);
+  // useTaskStore.getState().tasks can be used directly when needed instead of subscribing
 
   const [localStart, setLocalStart] = useState<Date>(new Date(task.startDate));
   const [localEnd, setLocalEnd] = useState<Date>(new Date(task.endDate));
@@ -21,6 +21,17 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) =
   const startX = useRef<number>(0);
   const originalStart = useRef<Date>(new Date(task.startDate));
   const originalEnd = useRef<Date>(new Date(task.endDate));
+  const lastDeltaDays = useRef<number>(0);
+  const mouseMoveHandler = useRef<((e: MouseEvent) => void) | null>(null);
+  const mouseUpHandler = useRef<((e: MouseEvent) => void) | null>(null);
+  
+  // Cleanup event listeners on unmount
+  useEffect(() => {
+    return () => {
+      if (mouseMoveHandler.current) window.removeEventListener('mousemove', mouseMoveHandler.current);
+      if (mouseUpHandler.current) window.removeEventListener('mouseup', mouseUpHandler.current);
+    };
+  }, []);
 
   // Sync with props when not dragging
   useEffect(() => {
@@ -42,17 +53,20 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) =
       if (!dragMode.current) return;
       const deltaDays = Math.round((eMove.clientX - startX.current) / dayWidth);
       
+      if (deltaDays === lastDeltaDays.current) return;
+      lastDeltaDays.current = deltaDays;
+      
       if (dragMode.current === 'move') {
         setLocalStart(addDays(originalStart.current, deltaDays));
         setLocalEnd(addDays(originalEnd.current, deltaDays));
       } else if (dragMode.current === 'resize-left') {
         const newStart = addDays(originalStart.current, deltaDays);
-        if (newStart <= localEnd) {
+        if (newStart <= originalEnd.current) {
           setLocalStart(newStart);
         }
       } else if (dragMode.current === 'resize-right') {
         const newEnd = addDays(originalEnd.current, deltaDays);
-        if (newEnd >= localStart) {
+        if (newEnd >= originalStart.current) {
           setLocalEnd(newEnd);
         }
       }
@@ -91,7 +105,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) =
       if (selectedTaskIds.has(task.id) && dragMode.current === 'move') {
         // Apply to all selected tasks if moving
         Array.from(selectedTaskIds).forEach(id => {
-          const t = tasks.find(x => x.id === id);
+          const t = useTaskStore.getState().tasks.find(x => x.id === id);
           if (t) applyUpdate(t.id, new Date(t.startDate), new Date(t.endDate));
         });
       } else {
@@ -101,8 +115,13 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) =
       dragMode.current = null;
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
+      mouseMoveHandler.current = null;
+      mouseUpHandler.current = null;
     };
 
+    mouseMoveHandler.current = handleMouseMove;
+    mouseUpHandler.current = handleMouseUp;
+    lastDeltaDays.current = 0; // Reset on new drag
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('mouseup', handleMouseUp);
   };
