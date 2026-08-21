@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { Task, Marker } from '../types/task';
+import type { Task, Marker } from '../types/task';
 
 interface TaskStore {
   tasks: Task[];
