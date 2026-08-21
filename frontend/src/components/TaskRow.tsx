@@ -2,6 +2,8 @@ import React, { useRef, useState, useEffect } from 'react';
 import type { Task } from '../types/task';
 import { daysBetween, addDays, snapToWorkday, formatDate } from '../utils/dateUtils';
 import { useTaskStore } from '../store/taskStore';
+import { MarkerModal } from './MarkerModal';
+import { MarkerBadge } from './MarkerBadge';
 
 interface TaskRowProps {
   task: Task;
@@ -16,6 +18,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) =
 
   const [localStart, setLocalStart] = useState<Date>(new Date(task.startDate));
   const [localEnd, setLocalEnd] = useState<Date>(new Date(task.endDate));
+  const [showMarkerModal, setShowMarkerModal] = useState(false);
   
   const dragMode = useRef<'move' | 'resize-left' | 'resize-right' | null>(null);
   const startX = useRef<number>(0);
@@ -153,6 +156,10 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) =
           }}
           title={`${task.name} (${formatDate(localStart)} to ${formatDate(localEnd)})`}
           onMouseDown={(e) => handleMouseDown(e, 'move')}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            setShowMarkerModal(true);
+          }}
         >
           {/* Left Resize Handle */}
           <div 
@@ -162,10 +169,9 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) =
           
           <span className="truncate flex-1 pointer-events-none">{task.name}</span>
           
-          {/* Markers (stub - implemented fully in Task 8) */}
-          {task.markers && task.markers.map(marker => (
-             <span key={marker.id} className="ml-2 w-2 h-2 rounded-full bg-white opacity-75 pointer-events-none"></span>
-          ))}
+          <div className="flex items-center space-x-1 pr-2">
+            {task.markers?.map(m => <MarkerBadge key={m.id} marker={m} />)}
+          </div>
 
           {/* Right Resize Handle */}
           <div 
@@ -174,6 +180,9 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) =
           />
         </div>
       </div>
+      {showMarkerModal && (
+        <MarkerModal taskId={task.id} onClose={() => setShowMarkerModal(false)} />
+      )}
     </div>
   );
 };
