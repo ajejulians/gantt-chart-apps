@@ -4,6 +4,7 @@ import { daysBetween, addDays, snapToWorkday, formatDate } from '../utils/dateUt
 import { useTaskStore } from '../store/taskStore';
 import { MarkerModal } from './MarkerModal';
 import { MarkerBadge } from './MarkerBadge';
+import { TaskEditModal } from './TaskEditModal';
 
 interface TaskRowProps {
   task: Task;
@@ -19,6 +20,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) =
   const [localStart, setLocalStart] = useState<Date>(new Date(task.startDate));
   const [localEnd, setLocalEnd] = useState<Date>(new Date(task.endDate));
   const [showMarkerModal, setShowMarkerModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
   
   const dragMode = useRef<'move' | 'resize-left' | 'resize-right' | null>(null);
   const startX = useRef<number>(0);
@@ -140,6 +142,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) =
       <div 
         className="w-[200px] min-w-[200px] flex items-center px-4 bg-white border-r border-slate-200 z-10 sticky left-0 group-hover:bg-slate-50 truncate text-sm text-slate-800"
         title={task.name}
+        onDoubleClick={() => setShowEditModal(true)}
       >
         {task.name}
       </div>
@@ -159,6 +162,10 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) =
           onContextMenu={(e) => {
             e.preventDefault();
             setShowMarkerModal(true);
+          }}
+          onDoubleClick={(e) => {
+            e.stopPropagation();
+            setShowEditModal(true);
           }}
         >
           {/* Left Resize Handle */}
@@ -182,6 +189,9 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) =
       </div>
       {showMarkerModal && (
         <MarkerModal taskId={task.id} onClose={() => setShowMarkerModal(false)} />
+      )}
+      {showEditModal && (
+        <TaskEditModal task={task} onClose={() => setShowEditModal(false)} />
       )}
     </div>
   );
