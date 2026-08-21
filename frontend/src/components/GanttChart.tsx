@@ -2,11 +2,23 @@ import React, { useMemo } from 'react';
 import { useTaskStore } from '../store/taskStore';
 import { addDays, daysBetween } from '../utils/dateUtils';
 import { GanttHeader } from './GanttHeader';
-import { TaskRow } from './TaskRow';
+import SortableTaskRow from './SortableTaskRow';
+import { DndContext, closestCenter } from '@dnd-kit/core';
+import type { DragEndEvent } from '@dnd-kit/core';
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 
 export const GanttChart = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>((props, ref) => {
-  const { tasks } = useTaskStore();
+  const { tasks, reorderTasks } = useTaskStore();
   const DAY_WIDTH = 40;
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      const oldIndex = tasks.findIndex((t) => t.id === active.id);
+      const newIndex = tasks.findIndex((t) => t.id === over.id);
+      reorderTasks(oldIndex, newIndex);
+    }
+  };
 
   const { projectStart, totalDays } = useMemo(() => {
     if (!tasks || tasks.length === 0) {
@@ -61,14 +73,18 @@ export const GanttChart = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
             </div>
             
             {/* Tasks */}
-            {tasks.map(task => (
-              <TaskRow 
-                key={task.id} 
-                task={task} 
-                startDate={projectStart} 
-                dayWidth={DAY_WIDTH} 
-              />
-            ))}
+            <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+              <SortableContext items={tasks.map(t => t.id)} strategy={verticalListSortingStrategy}>
+                {tasks.map(task => (
+                  <SortableTaskRow 
+                    key={task.id} 
+                    task={task} 
+                    startDate={projectStart} 
+                    dayWidth={DAY_WIDTH} 
+                  />
+                ))}
+              </SortableContext>
+            </DndContext>
           </div>
         </div>
       </div>
