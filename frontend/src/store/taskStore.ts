@@ -3,7 +3,7 @@ import type { Task, Marker } from '../types/task';
 
 interface TaskStore {
   tasks: Task[];
-  selectedTaskIds: Set<string>;
+  selectedTaskIds: string[];
   isAuthenticated: boolean;
   setTasks: (tasks: Task[]) => void;
   updateTask: (id: string, updates: Partial<Task>) => void;
@@ -20,7 +20,7 @@ interface TaskStore {
 
 export const useTaskStore = create<TaskStore>((set) => ({
   tasks: [],
-  selectedTaskIds: new Set(),
+  selectedTaskIds: [],
   isAuthenticated: false,
   setTasks: (tasks) => set({ tasks }),
   updateTask: (id, updates) =>
@@ -48,13 +48,13 @@ export const useTaskStore = create<TaskStore>((set) => ({
       tasks.splice(toIndex, 0, moved);
       return { tasks };
     }),
-  resetTasks: () => set({ tasks: [], selectedTaskIds: new Set() }),
+  resetTasks: () => set({ tasks: [], selectedTaskIds: [] }),
   toggleSelect: (id) =>
     set((s) => {
       const next = new Set(s.selectedTaskIds);
       next.has(id) ? next.delete(id) : next.add(id);
-      return { selectedTaskIds: next };
+      return { selectedTaskIds: Array.from(next) };
     }),
-  clearSelection: () => set({ selectedTaskIds: new Set() }),
+  clearSelection: () => set({ selectedTaskIds: [] }),
   setAuthenticated: (value) => set({ isAuthenticated: value }),
 }));

@@ -8,7 +8,7 @@ import type { DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 
 export const GanttChart = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>((props, ref) => {
-  const { tasks, reorderTasks } = useTaskStore();
+  const { tasks, reorderTasks, selectedTaskIds, clearSelection } = useTaskStore();
   const DAY_WIDTH = 40;
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -44,13 +44,24 @@ export const GanttChart = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
   }
 
   return (
-    <div className="w-full overflow-hidden bg-white rounded-lg shadow border border-slate-200" {...props}>
-      <div 
-        ref={ref}
-        className="w-full overflow-x-auto overflow-y-auto max-h-[70vh] custom-scrollbar" 
-        style={{ position: 'relative' }}
-      >
-        <div style={{ minWidth: `${(totalDays * DAY_WIDTH) + 200}px` }}>
+    <div className="w-full relative" {...props}>
+      {selectedTaskIds.length > 0 && (
+        <div className="absolute top-[-40px] right-0 z-10">
+          <button
+            onClick={() => clearSelection()}
+            className="px-3 py-1 bg-white border border-slate-300 text-slate-700 text-sm rounded-md shadow-sm hover:bg-slate-50 transition-colors"
+          >
+            Deselect all ({selectedTaskIds.length})
+          </button>
+        </div>
+      )}
+      <div className="w-full overflow-hidden bg-white rounded-lg shadow border border-slate-200">
+        <div 
+          ref={ref}
+          className="w-full overflow-x-auto overflow-y-auto max-h-[70vh] custom-scrollbar" 
+          style={{ position: 'relative' }}
+        >
+          <div style={{ minWidth: `${(totalDays * DAY_WIDTH) + 200}px` }}>
           <GanttHeader 
             startDate={projectStart} 
             totalDays={totalDays} 
@@ -86,6 +97,7 @@ export const GanttChart = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
               </SortableContext>
             </DndContext>
           </div>
+        </div>
         </div>
       </div>
     </div>

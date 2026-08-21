@@ -15,6 +15,8 @@ interface TaskRowProps {
 export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) => {
   const updateTask = useTaskStore((state) => state.updateTask);
   const selectedTaskIds = useTaskStore((state) => state.selectedTaskIds);
+  const toggleSelect = useTaskStore((state) => state.toggleSelect);
+  const clearSelection = useTaskStore((state) => state.clearSelection);
   // useTaskStore.getState().tasks can be used directly when needed instead of subscribing
 
   const [localStart, setLocalStart] = useState<Date>(new Date(task.startDate));
@@ -107,9 +109,9 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) =
         });
       };
 
-      if (selectedTaskIds.has(task.id) && dragMode.current === 'move') {
+      if (selectedTaskIds.includes(task.id) && dragMode.current === 'move') {
         // Apply to all selected tasks if moving
-        Array.from(selectedTaskIds).forEach(id => {
+        selectedTaskIds.forEach(id => {
           const t = useTaskStore.getState().tasks.find(x => x.id === id);
           if (t) applyUpdate(t.id, new Date(t.startDate), new Date(t.endDate));
         });
@@ -140,8 +142,15 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) =
     <div className="flex border-b border-slate-100 hover:bg-slate-50 transition-colors h-12 relative group">
       {/* Label Column */}
       <div 
-        className="w-[200px] min-w-[200px] flex items-center px-4 bg-white border-r border-slate-200 z-10 sticky left-0 group-hover:bg-slate-50 truncate text-sm text-slate-800"
+        className="w-[200px] min-w-[200px] flex items-center px-4 bg-white border-r border-slate-200 z-10 sticky left-0 group-hover:bg-slate-50 truncate text-sm text-slate-800 cursor-pointer select-none"
         title={task.name}
+        onClick={(e) => {
+          if (e.shiftKey) {
+            toggleSelect(task.id);
+          } else {
+            clearSelection();
+          }
+        }}
         onDoubleClick={() => setShowEditModal(true)}
       >
         {task.name}
@@ -150,7 +159,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({ task, startDate, dayWidth }) =
       {/* Timeline Area */}
       <div className="flex-1 relative">
         <div 
-          className="absolute top-2 bottom-2 rounded-md shadow-sm flex items-center px-2 text-white text-xs overflow-hidden cursor-move"
+          className={`absolute top-2 bottom-2 rounded-md shadow-sm flex items-center px-2 text-white text-xs overflow-hidden cursor-move ${selectedTaskIds.includes(task.id) ? 'ring-2 ring-blue-400' : ''}`}
           style={{
             left: `${leftOffset}px`,
             width: `${Math.max(width, dayWidth)}px`, // prevent completely zero width visually during resize
